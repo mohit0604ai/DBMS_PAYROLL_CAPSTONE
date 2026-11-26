@@ -1,0 +1,70 @@
+digraph ER {
+  rankdir=LR; graph [fontname="Helvetica", nodesep=0.45, ranksep=1.5, pad=0.3, labelloc=b, fontsize=11,
+     label="Notation: | = exactly one (mandatory)   o| = zero or one   |< = one or many   o< = zero or many     PK = primary key, FK = foreign key, UQ = unique"];
+  node [shape=plain, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=10, dir=both];
+
+  department [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+    <TR><TD BGCOLOR="#cfe2ff"><B>DEPARTMENT</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>dept_id</U> &#8211; PK</TD></TR>
+    <TR><TD ALIGN="LEFT">dept_name &#8211; UQ</TD></TR></TABLE>>];
+
+  employee [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+    <TR><TD BGCOLOR="#cfe2ff"><B>EMPLOYEE</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>emp_id</U> &#8211; PK</TD></TR>
+    <TR><TD ALIGN="LEFT">emp_code &#8211; UQ</TD></TR>
+    <TR><TD ALIGN="LEFT">full_name</TD></TR>
+    <TR><TD ALIGN="LEFT">email &#8211; UQ</TD></TR>
+    <TR><TD ALIGN="LEFT">phone</TD></TR>
+    <TR><TD ALIGN="LEFT">designation</TD></TR>
+    <TR><TD ALIGN="LEFT">join_date</TD></TR>
+    <TR><TD ALIGN="LEFT">status</TD></TR>
+    <TR><TD ALIGN="LEFT">dept_id &#8211; FK</TD></TR></TABLE>>];
+
+  salary [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+    <TR><TD BGCOLOR="#d1e7dd"><B>SALARY</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>salary_id</U> &#8211; PK</TD></TR>
+    <TR><TD ALIGN="LEFT">emp_id &#8211; FK</TD></TR>
+    <TR><TD ALIGN="LEFT">basic_salary</TD></TR>
+    <TR><TD ALIGN="LEFT">hra</TD></TR>
+    <TR><TD ALIGN="LEFT">allowances</TD></TR>
+    <TR><TD ALIGN="LEFT">effective_from</TD></TR>
+    <TR><TD ALIGN="LEFT">effective_to</TD></TR></TABLE>>];
+
+  attendance [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+    <TR><TD BGCOLOR="#fff3cd"><B>ATTENDANCE</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>att_id</U> &#8211; PK</TD></TR>
+    <TR><TD ALIGN="LEFT">emp_id &#8211; FK</TD></TR>
+    <TR><TD ALIGN="LEFT">att_date (UQ with emp_id)</TD></TR>
+    <TR><TD ALIGN="LEFT">check_in</TD></TR>
+    <TR><TD ALIGN="LEFT">check_out</TD></TR>
+    <TR><TD ALIGN="LEFT">status</TD></TR></TABLE>>];
+
+  leave [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+    <TR><TD BGCOLOR="#fff3cd"><B>LEAVE_REQUEST</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>leave_id</U> &#8211; PK</TD></TR>
+    <TR><TD ALIGN="LEFT">emp_id &#8211; FK (requester)</TD></TR>
+    <TR><TD ALIGN="LEFT">approved_by &#8211; FK (approver)</TD></TR>
+    <TR><TD ALIGN="LEFT">leave_type</TD></TR>
+    <TR><TD ALIGN="LEFT">start_date</TD></TR>
+    <TR><TD ALIGN="LEFT">end_date</TD></TR>
+    <TR><TD ALIGN="LEFT">status</TD></TR>
+    <TR><TD ALIGN="LEFT">reason, applied_on</TD></TR></TABLE>>];
+
+  payroll [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+    <TR><TD BGCOLOR="#f8d7da"><B>PAYROLL</B></TD></TR>
+    <TR><TD ALIGN="LEFT"><U>payroll_id</U> &#8211; PK</TD></TR>
+    <TR><TD ALIGN="LEFT">emp_id + salary_id &#8211; composite FK</TD></TR>
+    <TR><TD ALIGN="LEFT">pay_year, pay_month (UQ with emp_id)</TD></TR>
+    <TR><TD ALIGN="LEFT">working_days, paid_days, unpaid_days</TD></TR>
+    <TR><TD ALIGN="LEFT">gross_earned, pf_deduction</TD></TR>
+    <TR><TD ALIGN="LEFT">tax_deduction, net_pay</TD></TR>
+    <TR><TD ALIGN="LEFT">generated_on</TD></TR></TABLE>>];
+
+  department -> employee   [label="employs", taillabel="1", headlabel="N", arrowtail=tee, arrowhead=crowodot];
+  employee -> salary       [label="has salary structure", taillabel="1", headlabel="N", arrowtail=tee, arrowhead=crowtee];
+  employee -> attendance   [label="is recorded in", taillabel="1", headlabel="N", arrowtail=tee, arrowhead=crowodot];
+  employee -> leave        [label="requests", taillabel="1", headlabel="N", arrowtail=tee, arrowhead=crowodot];
+  leave -> employee        [label="is approved by", taillabel="N", headlabel="0..1", arrowtail=crowodot, arrowhead=teeodot, constraint=false, style=dashed];
+  employee -> payroll      [label="is paid through", taillabel="1", headlabel="N", arrowtail=tee, arrowhead=crowodot];
+  salary -> payroll        [label="is used by", taillabel="1", headlabel="N", arrowtail=tee, arrowhead=crowodot];
+}
